@@ -127,21 +127,39 @@ A static site in [`docs/`](docs/) that anyone can use from a browser: paste a sk
 product link, answer six questions about your skin, and get the product's ingredient list
 read against *your* skin specifically.
 
-It is deliberately a separate thing from the Python pipeline above. The CLI calls an LLM and
-PubChem and needs API keys; the website has no server at all, so it has to work from a
-bundled knowledge base and run entirely on the visitor's device.
+The ingredient parsing and matching is fully static and needs nothing beyond a browser. The
+*verdict* can optionally be written by Gemini instead of the local rule engine — see
+[AI-assisted verdicts](#ai-assisted-verdicts-apiverifyjs) below — which is why this part of the
+project needs a host that can run a small serverless function, not just serve files.
 
-## Publishing it on GitHub Pages
+## Deploying
 
-The site is plain HTML, CSS and JavaScript with no build step. To put it online:
+### Option A — Vercel (supports the AI-assisted path)
+
+No build step; `vercel.json` points static serving at `docs/` while `api/verify.js` becomes a
+serverless function automatically.
+
+```
+npm install -g vercel      # or use `npx vercel` each time, no install needed
+vercel login               # one-time, opens a browser/email confirmation
+vercel link                # from the repo root, first time only
+vercel env add GEMINI_API_KEY production   # paste a free key from https://aistudio.google.com/apikey
+vercel --prod
+```
+
+Without `GEMINI_API_KEY` set, `api/verify.js` returns 503 and the site falls back to the local
+rule engine automatically — it's safe to deploy before you have a key.
+
+### Option B — GitHub Pages (static only, no AI path)
 
 1. Push this branch to GitHub.
 2. Go to **Settings → Pages** in the repository.
 3. Under **Source**, choose **Deploy from a branch**.
 4. Pick the branch, set the folder to **`/docs`**, and save.
 
-It goes live at `https://<username>.github.io/product-verifier/` within a minute or so.
-There is nothing to configure and no secrets to set — the whole point is that it is static.
+GitHub Pages can't run `api/verify.js` — there's no serverless function support — so every
+check uses the local rule engine. The site still works end to end; it just never gets the
+Gemini-reasoned verdict.
 
 ## How the analysis works
 
@@ -154,26 +172,45 @@ page text
      ▼  parseIngredients()  — locate the INCI declaration in arbitrary page text
 ingredient segments
      │
-     ▼  lookup()  — match each against the knowledge base, aliases included
-matched ingredients + list positions
+     ▼  matchIngredients()  — match each against the knowledge base, aliases included
+matched ingredients + list positions  (deterministic either way — ingredient
+     │                                  identity isn't a judgment call)
      │
-     ▼  analyze(parsed, profile)
-verdict + reasoning
+     ├──▶ POST /api/verify  ──▶  Gemini, grounded only in these matched facts  ──▶ verdict
+     │        (if available)
+     │
+     └──▶ analyze(parsed, profile)  — local rule engine, used as fallback
+                                      or when the AI path isn't configured
+verdict + reasoning, either way, rendered the same
 ```
 
 | File | What's in it |
 |------|--------------|
 | `docs/assets/js/ingredients.js` | The knowledge base — a few hundred INCI entries with aliases, function, tags, comedogenicity, pregnancy status, and a plain-language note |
-| `docs/assets/js/engine.js` | Ingredient-list parser, alias matching, and the scoring rules per skin type, concern, sensitivity and routine conflict |
+| `docs/assets/js/engine.js` | Parser, alias matching (`matchIngredients`, shared by both paths), and the local rule engine (`analyze`) |
 | `docs/assets/js/fetcher.js` | Fetching a product page from a static origin, via public reader services |
-| `docs/assets/js/verify.js` | Verify page UI |
+| `docs/assets/js/verify.js` | Verify page UI — tries `/api/verify` first, falls back to `analyze()` on any failure |
 | `docs/assets/js/profile.js` | Skin profile form, stored in `localStorage` |
+| `api/verify.js` | Vercel serverless function — the only place `GEMINI_API_KEY` is allowed to exist |
 
-Scoring is rule-based and transparent rather than a model call, for three reasons: it costs
-nothing to run, it cannot hallucinate an ingredient that isn't on the label, and every
-conclusion can name the ingredient that produced it.
+### AI-assisted verdicts (`api/verify.js`)
 
-A few things the rules take seriously:
+Ingredient *identification* never touches a model — matching a label string to an entry in
+`ingredients.js` is deterministic lookup, and an LLM would only add latency and hallucination
+risk to something that isn't a judgment call. What an LLM is actually useful for is the
+*judgment* layer: weighing those grounded facts against your profile the way a knowledgeable
+esthetician would, in plain language.
+
+So `verify.js` matches ingredients locally, then POSTs only that structured, already-grounded
+data (never raw scraped page text) to `/api/verify`, which forwards it to Gemini with a strict
+JSON response schema. The model is instructed to base every claim solely on the ingredient
+facts it's given, never invent a property, and treat a declared sensitivity as a hard fail. If
+the call fails for any reason — no key configured, rate-limited, timed out, malformed
+response — `/api/verify` returns an error and `verify.js` falls back to the local rule engine
+silently, with no broken state. Every rendered result says plainly which of the two produced
+it, so that's never hidden from the visitor.
+
+A few things both paths take seriously:
 
 - **List position is weighted.** Regulations require descending order by weight down to 1%,
   so an ingredient in the last third of a long list is present in trace amounts. Categories

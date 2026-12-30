@@ -1,0 +1,9 @@
+{
+  "name": "skin-match",
+  "private": true,
+  "type": "commonjs",
+  "description": "Static skincare ingredient checker (docs/) plus a Vercel serverless function (api/verify.js) that calls Gemini for the judgment layer.",
+  "engines": {
+    "node": ">=18"
+  }
+}

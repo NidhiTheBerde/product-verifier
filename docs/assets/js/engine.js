@@ -195,7 +195,11 @@ const SENSITIVITY_RULES = {
   lanolin: { tags: [], label: 'lanolin', names: ['lanolin'] },
 };
 
-function analyze(parsed, profile) {
+/* Matching is pure ingredient-database lookup — no profile involved, no
+ * judgment, nothing an LLM would do any better. Both the local rule engine and
+ * the AI-assisted path (which sends these grounded facts to Gemini rather than
+ * asking it to recall ingredient science from memory) share this step. */
+function matchIngredients(parsed) {
   const total = parsed.segments.length;
   const matched = [];
   const unknown = [];
@@ -214,6 +218,11 @@ function analyze(parsed, profile) {
     });
   });
 
+  return { matched, unknown, total };
+}
+
+function analyze(parsed, profile) {
+  const { matched, unknown, total } = matchIngredients(parsed);
   const has = (tag) => matched.filter((m) => m.tags.includes(tag));
   const positives = [];
   const negatives = [];
@@ -423,15 +432,7 @@ function analyze(parsed, profile) {
     flags.push({ kind: 'sun', text: 'Contains cold-pressed citrus oil, which is phototoxic. Use at night only.' });
   }
 
-  /* --- product character -------------------------------------------------- */
-  const functions = {};
-  for (const m of matched) {
-    if (!m.data.fn) continue;
-    functions[m.data.fn] = (functions[m.data.fn] || 0) + 1;
-  }
-  const actives = matched.filter((m) => m.data.strength && m.position.factor >= 0.4);
-  const isSunscreen = has('uv-filter').length >= 1;
-  const fragranceFree = !has('fragrance').length && !has('essential-oil').length;
+  const stats = computeStats(matched, total, has);
 
   /* --- verdict ------------------------------------------------------------ */
   score = Math.max(0, Math.min(100, Math.round(score)));
@@ -457,24 +458,45 @@ function analyze(parsed, profile) {
   // score follows it into its band rather than contradicting it.
   score = Math.max(band[0], Math.min(band[1], score));
 
-  /* Honesty about our own coverage: a list we mostly could not identify should
-   * not be presented with the same confidence as one we fully recognised. */
-  const coverage = total ? matched.length / total : 0;
-  let dataConfidence = 'high';
-  if (coverage < 0.4 || matched.length < 5) dataConfidence = 'low';
-  else if (coverage < 0.65) dataConfidence = 'medium';
+  const { coverage, dataConfidence } = computeConfidence(matched, total);
 
   return {
     verdict, verdictLabel, score, dataConfidence, coverage,
     matched, unknown, positives, negatives, flags, conflicts, concernHits,
-    stats: {
-      totalListed: total, identified: matched.length,
-      fragranceFree, isSunscreen,
-      activeCount: actives.length,
-      actives: actives.map((a) => ({ name: titleCase(a.canonical), strength: a.data.strength })),
-      topFunctions: Object.entries(functions).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k),
-    },
+    stats,
   };
+}
+
+/* Shared by the local engine and the AI-assisted path (verify.js matches
+ * ingredients the same way before handing the facts to the serverless
+ * function, then renders using these same stats either way). */
+function computeStats(matched, total, has) {
+  has = has || ((tag) => matched.filter((m) => (m.tags || []).includes(tag)));
+  const functions = {};
+  for (const m of matched) {
+    if (!m.data.fn) continue;
+    functions[m.data.fn] = (functions[m.data.fn] || 0) + 1;
+  }
+  const actives = matched.filter((m) => m.data.strength && m.position.factor >= 0.4);
+  return {
+    totalListed: total ?? matched.length,
+    identified: matched.length,
+    fragranceFree: !has('fragrance').length && !has('essential-oil').length,
+    isSunscreen: has('uv-filter').length >= 1,
+    activeCount: actives.length,
+    actives: actives.map((a) => ({ name: titleCase(a.canonical), strength: a.data.strength })),
+    topFunctions: Object.entries(functions).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k),
+  };
+}
+
+/* Honesty about our own coverage: a list we mostly could not identify should
+ * not be presented with the same confidence as one we fully recognised. */
+function computeConfidence(matched, total) {
+  const coverage = total ? matched.length / total : 0;
+  let dataConfidence = 'high';
+  if (coverage < 0.4 || matched.length < 5) dataConfidence = 'low';
+  else if (coverage < 0.65) dataConfidence = 'medium';
+  return { coverage, dataConfidence };
 }
 
 /* ------------------------------------------------------------------ helpers */
@@ -564,4 +586,4 @@ function describeTag(tag) {
   return TAG_DESCRIPTIONS[tag] || tag.replace(/-/g, ' ');
 }
 
-if (typeof module !== 'undefined') module.exports = { parseIngredients, analyze, lookup, normalize, titleCase };
+if (typeof module !== 'undefined') module.exports = { parseIngredients, analyze, matchIngredients, computeStats, computeConfidence, lookup, normalize, titleCase };

@@ -119,6 +119,7 @@ function renderIngredientRows(matched, profile) {
 }
 
 function verdictBlurb(result, profile) {
+  if (result.aiSummary) return result.aiSummary; // Gemini wrote this one, grounded in the matched ingredients
   const t = SKIN_TYPE_LABELS[profile.skinType]?.toLowerCase() || 'your';
   switch (result.verdict) {
     case 'good':
@@ -165,7 +166,12 @@ function renderResults(result, meta, profile) {
       <p class="small muted" style="margin-bottom:12px">
         ${meta.sourceLabel}${s.topFunctions.length ? ` · reads as a ${escapeHtml(s.topFunctions.slice(0, 3).join(' / '))} formula` : ''}
       </p>
-      <div class="chips">${summaryChips}</div>
+      <div class="chips">
+        ${meta.aiPowered
+          ? `<span class="chip chip-accent">reasoned by ${escapeHtml(result.aiModel || 'Gemini')}</span>`
+          : '<span class="chip">rule-based engine (no AI available right now)</span>'}
+        ${summaryChips}
+      </div>
       ${confidenceNote}
     </div>
 
@@ -240,12 +246,72 @@ function renderResults(result, meta, profile) {
   box.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+/* ------------------------------------------------------------- AI path */
+
+const AI_TIMEOUT_MS = 12000;
+
+/* Calls /api/verify with the already-matched, already-deterministic ingredient
+ * facts (never raw page text — that stays local, see engine.js) and merges its
+ * judgment-layer response onto the same shape renderResults() already expects.
+ * Returns null on any failure so the caller falls back to the local engine
+ * instead of leaving the visitor with a broken page. */
+async function tryAiVerify(parsed, profile, productName) {
+  const { matched, unknown, total } = matchIngredients(parsed);
+  if (!matched.length) return null; // nothing to ground the model in; let local engine's empty-state handling take it
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+
+  try {
+    const res = await fetch('/api/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        matched: matched.map((m) => ({ canonical: m.canonical, index: m.index, position: m.position, tags: m.tags, data: m.data })),
+        unknown,
+        profile,
+        productName,
+      }),
+    });
+
+    if (!res.ok) return null; // 503 (no key configured), 502 (Gemini failed), 400/405 — all just mean "use local"
+    const ai = await res.json();
+
+    const { coverage, dataConfidence } = computeConfidence(matched, total);
+    return {
+      verdict: ai.verdict, verdictLabel: ai.verdictLabel, score: ai.score,
+      dataConfidence, coverage, matched, unknown,
+      positives: ai.positives || [], negatives: ai.negatives || [],
+      flags: ai.flags || [], conflicts: ai.conflicts || [],
+      concernHits: (ai.concernsNotAddressed || []).map((c) => ({ concern: c, status: 'not-addressed' })),
+      stats: computeStats(matched, total),
+      aiSummary: ai.summary, aiModel: ai.model,
+    };
+  } catch (_) {
+    return null; // network error, timeout, abort — fall back silently
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /* ------------------------------------------------------------- actions */
 
-function runAnalysis(parsed, meta, profile) {
+async function runAnalysis(parsed, meta, profile) {
+  showStatus('Asking Gemini for a reasoned verdict…', true);
+
+  const aiResult = await tryAiVerify(parsed, profile, meta.productName);
+  if (aiResult) {
+    hideStatus();
+    renderResults(aiResult, { ...meta, aiPowered: true }, profile);
+    return;
+  }
+
+  // Local engine always succeeds — it's pure JS with no network dependency —
+  // so this is the guaranteed path when AI verification isn't available.
   const result = analyze(parsed, profile);
   hideStatus();
-  renderResults(result, meta, profile);
+  renderResults(result, { ...meta, aiPowered: false }, profile);
 }
 
 async function checkUrl() {

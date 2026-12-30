@@ -33,9 +33,9 @@
     <p>
       Given a product link, the page is fetched through a public reader service and the INCI
       ingredient declaration is located in the text. Each entry is matched against a
-      hand-written ingredient database, then every match is checked against your profile:
-      your skin type's needs, the concerns you want addressed, anything you've flagged as a
-      sensitivity, and what's already in your routine.
+      hand-written ingredient database — its function, comedogenicity, pregnancy status, and
+      a plain-language note — using plain pattern matching, not a model. This part is
+      deterministic on purpose: which ingredient a label contains isn't a judgment call.
     </p>
     <p>
       Position in the list matters and is weighted accordingly. Cosmetic regulations require
@@ -44,9 +44,20 @@
       loudly the packaging advertises it.
     </p>
     <p>
-      Declared sensitivities are treated as hard rules rather than score deductions. If you
-      said you react to fragrance and the product contains parfum, no amount of good
-      ingredients elsewhere earns it a pass.
+      Those matched, grounded facts — never the raw scraped page text — are then handed to
+      Google's Gemini model to produce the actual verdict: the score, what works for and
+      against your specific profile, and routine conflicts. The model is instructed to base
+      every claim only on the ingredient data it's given, never to invent a property an
+      ingredient doesn't have in the database, and to treat a declared sensitivity as a hard
+      fail rather than something it can reason its way around. If that service is unavailable
+      — no key configured, rate-limited, timed out — the site falls back automatically to a
+      deterministic rule-based version of the same logic, written directly in JavaScript, so
+      a check never simply fails. Every result says plainly which of the two produced it.
+    </p>
+    <p>
+      Either way, declared sensitivities are treated as hard rules rather than score
+      deductions. If you said you react to fragrance and the product contains parfum, no
+      amount of good ingredients elsewhere earns it a pass.
     </p>
 
     <h2>Why there's no single score for a product</h2>
@@ -95,11 +106,15 @@
 
     <h2>Privacy</h2>
     <p>
-      There is no backend and no account. Your skin profile is stored in your own browser's
-      <code>localStorage</code> and never transmitted anywhere. The one thing that does leave
-      your device is the product URL you paste, which is sent to the public reader service
-      that fetches the page on your behalf — that service sees the URL, but not your profile
-      and not the analysis.
+      There is no account, and your skin profile is stored only in your own browser's
+      <code>localStorage</code> — it's never transmitted anywhere by itself. Two things do
+      leave your device during a check: the product URL, sent to the public reader service
+      that fetches the page on your behalf, and — when the AI path is used — the matched
+      ingredient facts plus your skin profile, sent to a small server function that forwards
+      them to Google's Gemini API to produce the reasoning. Nothing is stored server-side;
+      the function holds the request only long enough to get a response back to you. If
+      you'd rather nothing about your profile ever left your browser, the rule-based fallback
+      (what runs automatically when the AI path is unavailable) never makes that request.
     </p>
 
     <h2>A note on what this isn't</h2>
