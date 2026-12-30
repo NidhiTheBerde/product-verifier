@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your skin profile — Skin Match</title>
+<meta name="description" content="Tell us your skin type, concerns and sensitivities so product checks can be matched to your skin specifically.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="dot"></span>Skin Match</a>
+    <div class="nav-links">
+      <a href="profile.html" aria-current="page">Your skin</a>
+      <a href="verify.html">Check a product</a>
+      <a href="about.html">How it works</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+
+    <h1>Your skin profile</h1>
+    <p class="lede">
+      Six questions. This is what turns a generic ingredient list into an answer about
+      <em>your</em> skin. It stays in your browser — we have no server to send it to.
+    </p>
+
+    <form id="profile-form" novalidate>
+
+      <!-- 1. skin type ------------------------------------------------- -->
+      <fieldset>
+        <legend>1. How does your skin behave on a normal day?</legend>
+        <p class="field-help">
+          Think about a few hours after cleansing, with nothing on your face.
+        </p>
+        <div class="options options-2">
+          <label class="option">
+            <input type="radio" name="skinType" value="dry" required>
+            <span class="mark" aria-hidden="true"></span>
+            <span>
+              <span class="label-text">Dry</span>
+              <span class="label-note">Tight, flaky or rough. Rarely shiny anywhere.</span>
+            </span>
+          </label>
+          <label class="option">
+            <input type="radio" name="skinType" value="oily">
+            <span class="mark" aria-hidden="true"></span>
+            <span>
+              <span class="label-text">Oily</span>
+              <span class="label-note">Shiny within hours, visible pores, makeup slides off.</span>
+            </span>
+          </label>
+          <label class="option">
+            <input type="radio" name="skinType" value="combination">
+            <span class="mark" aria-hidden="true"></span>
+            <span>
+              <span class="label-text">Combination</span>
+              <span class="label-note">Oily T-zone, normal or dry cheeks.</span>
+            </span>
+          </label>
+          <label class="option">
+            <input type="radio" name="skinType" value="normal">
+            <span class="mark" aria-hidden="true"></span>
+            <span>
+              <span class="label-text">Normal / balanced</span>
+              <span class="label-note">Comfortable most of the time, no strong tendency.</span>
+            </span>
+          </label>
+          <label class="option">
+            <input type="radio" name="skinType" value="sensitive">
+            <span class="mark" aria-hidden="true"></span>
+            <span>
+              <span class="label-text">Sensitive / reactive</span>
+              <span class="label-note">Stings, flushes or reacts to new products easily.</span>
+            </span>
+          </label>
+        </div>
+        <p class="tiny muted" style="margin-top:10px">
+          Sensitive isn't really a sixth type — it can sit on top of any of the others. Pick it if
+          reactivity is the thing you most need products to respect; otherwise pick your
+          oil-balance type and flag your triggers in question&nbsp;4.
+        </p>
+      </fieldset>
+
+      <!-- 2. concerns ---------------------------------------------------- -->
+      <fieldset>
+        <legend>2. What are you trying to improve?</legend>
+        <p class="field-help">Pick as many as apply — products are scored on whether they address these.</p>
+        <div class="options options-2">
+          <label class="option"><input type="checkbox" name="concerns" value="acne"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Acne &amp; breakouts</span><span class="label-note">Pimples, blackheads, congestion</span></span></label>
+          <label class="option"><input type="checkbox" name="concerns" value="pigmentation"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Dark spots &amp; uneven tone</span><span class="label-note">Marks left by spots, melasma, sun damage</span></span></label>
+          <label class="option"><input type="checkbox" name="concerns" value="aging"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Fine lines &amp; firmness</span><span class="label-note">Wrinkles, loss of bounce</span></span></label>
+          <label class="option"><input type="checkbox" name="concerns" value="dehydration"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Dehydration</span><span class="label-note">Tight and thirsty even when oily</span></span></label>
+          <label class="option"><input type="checkbox" name="concerns" value="redness"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Redness &amp; rosacea</span><span class="label-note">Flushing, visible vessels, persistent red</span></span></label>
+          <label class="option"><input type="checkbox" name="concerns" value="texture"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Rough texture &amp; pores</span><span class="label-note">Bumpy, uneven surface</span></span></label>
+          <label class="option"><input type="checkbox" name="concerns" value="dullness"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Dullness</span><span class="label-note">Flat, tired-looking, no glow</span></span></label>
+          <label class="option"><input type="checkbox" name="concerns" value="barrier"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Damaged moisture barrier</span><span class="label-note">Over-exfoliated, stinging, won't settle</span></span></label>
+        </div>
+      </fieldset>
+
+      <!-- 3. tendencies -------------------------------------------------- -->
+      <fieldset>
+        <legend>3. Does any of this describe you?</legend>
+        <p class="field-help">These change the rules substantially, so they're asked separately.</p>
+        <div class="options">
+          <label class="option">
+            <input type="checkbox" name="acneProne">
+            <span class="mark" aria-hidden="true"></span>
+            <span>
+              <span class="label-text">My skin clogs easily</span>
+              <span class="label-note">Rich products tend to give you blackheads or bumps. Turns on comedogenicity checks.</span>
+            </span>
+          </label>
+          <label class="option">
+            <input type="checkbox" name="fungalAcne">
+            <span class="mark" aria-hidden="true"></span>
+            <span>
+              <span class="label-text">I get fungal acne (malassezia folliculitis)</span>
+              <span class="label-note">Itchy, uniform small bumps that acne treatments never fix. Flags ingredients that feed the yeast involved.</span>
+            </span>
+          </label>
+          <label class="option">
+            <input type="checkbox" name="eczema">
+            <span class="mark" aria-hidden="true"></span>
+            <span>
+              <span class="label-text">I have eczema or dermatitis</span>
+              <span class="label-note">Raises the bar on allergens and preservatives.</span>
+            </span>
+          </label>
+          <label class="option">
+            <input type="checkbox" name="pregnant">
+            <span class="mark" aria-hidden="true"></span>
+            <span>
+              <span class="label-text">I'm pregnant or breastfeeding</span>
+              <span class="label-note">Flags ingredients usually avoided during pregnancy. Not a substitute for your doctor's advice.</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- 4. sensitivities ------------------------------------------------ -->
+      <fieldset>
+        <legend>4. Anything you already know you react to?</legend>
+        <p class="field-help">Anything ticked here is treated as a hard no, not a minor deduction.</p>
+        <div class="options options-2">
+          <label class="option"><input type="checkbox" name="sensitivities" value="fragrance"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Fragrance</span><span class="label-note">"Parfum", and the allergens declared with it</span></span></label>
+          <label class="option"><input type="checkbox" name="sensitivities" value="essentialOils"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Essential oils</span><span class="label-note">Lavender, citrus, tea tree, mint</span></span></label>
+          <label class="option"><input type="checkbox" name="sensitivities" value="alcohol"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Drying alcohol</span><span class="label-note">Alcohol denat., SD alcohol</span></span></label>
+          <label class="option"><input type="checkbox" name="sensitivities" value="sulfates"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Harsh sulfates</span><span class="label-note">SLS and similar stripping surfactants</span></span></label>
+          <label class="option"><input type="checkbox" name="sensitivities" value="silicones"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Silicones</span><span class="label-note">Dimethicone and relatives</span></span></label>
+          <label class="option"><input type="checkbox" name="sensitivities" value="parabens"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Parabens</span><span class="label-note">A preference for many people rather than a reaction</span></span></label>
+          <label class="option"><input type="checkbox" name="sensitivities" value="nuts"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Nut-derived ingredients</span><span class="label-note">Shea, argan, almond, walnut</span></span></label>
+          <label class="option"><input type="checkbox" name="sensitivities" value="lanolin"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Lanolin</span><span class="label-note">Wool-derived occlusive</span></span></label>
+        </div>
+      </fieldset>
+
+      <!-- 5. current actives ---------------------------------------------- -->
+      <fieldset>
+        <legend>5. What's already in your routine?</legend>
+        <p class="field-help">
+          Used to catch conflicts — two retinoids at once, or a second exfoliant stacked on
+          the one you have.
+        </p>
+        <div class="options options-2">
+          <label class="option"><input type="checkbox" name="currentActives" value="retinoid"><span class="mark" aria-hidden="true"></span><span><span class="label-text">A retinoid</span><span class="label-note">Retinol, retinal, tretinoin, adapalene</span></span></label>
+          <label class="option"><input type="checkbox" name="currentActives" value="exfoliant"><span class="mark" aria-hidden="true"></span><span><span class="label-text">A chemical exfoliant</span><span class="label-note">Glycolic, lactic or salicylic acid</span></span></label>
+          <label class="option"><input type="checkbox" name="currentActives" value="vitaminC"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Vitamin C</span><span class="label-note">Serum, usually in the morning</span></span></label>
+          <label class="option"><input type="checkbox" name="currentActives" value="benzoylPeroxide"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Benzoyl peroxide</span><span class="label-note">Acne wash, gel or spot treatment</span></span></label>
+          <label class="option"><input type="checkbox" name="currentActives" value="prescription"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Something prescribed</span><span class="label-note">From a dermatologist or GP</span></span></label>
+        </div>
+      </fieldset>
+
+      <!-- 6. sunscreen ------------------------------------------------------ -->
+      <fieldset>
+        <legend>6. How often do you wear sunscreen?</legend>
+        <p class="field-help">
+          Several strong actives thin the stratum corneum and raise UV sensitivity. Without
+          daily SPF they can leave skin worse than before — so this genuinely changes the verdict.
+        </p>
+        <div class="options options-2">
+          <label class="option"><input type="radio" name="usesSunscreen" value="daily" required><span class="mark" aria-hidden="true"></span><span><span class="label-text">Every day</span><span class="label-note">Rain or shine</span></span></label>
+          <label class="option"><input type="radio" name="usesSunscreen" value="sometimes"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Sometimes</span><span class="label-note">Sunny days, holidays</span></span></label>
+          <label class="option"><input type="radio" name="usesSunscreen" value="rarely"><span class="mark" aria-hidden="true"></span><span><span class="label-text">Rarely or never</span><span class="label-note">Worth knowing before adding actives</span></span></label>
+        </div>
+      </fieldset>
+
+      <div id="form-error" class="notice notice-bad" hidden style="margin-bottom:18px"></div>
+
+      <div class="row">
+        <button type="submit" class="btn btn-primary">Save &amp; check a product →</button>
+        <button type="button" id="reset-btn" class="btn btn-ghost">Clear</button>
+        <span id="saved-note" class="small muted" hidden>Saved.</span>
+      </div>
+
+    </form>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    Open source · <a href="https://github.com/NidhiTheBerde/product-verifier">GitHub</a>
+  </div>
+</footer>
+
+<script src="assets/js/profile.js"></script>
+</body>
+</html>

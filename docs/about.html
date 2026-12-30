@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works — Skin Match</title>
+<meta name="description" content="How Skin Match reads an ingredient list, how it scores a product against your skin profile, and where the method falls short.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="dot"></span>Skin Match</a>
+    <div class="nav-links">
+      <a href="profile.html">Your skin</a>
+      <a href="verify.html">Check a product</a>
+      <a href="about.html" aria-current="page">How it works</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+
+    <h1>How it works</h1>
+    <p class="lede">
+      And, just as importantly, what it can't tell you.
+    </p>
+
+    <h2>The method</h2>
+    <p>
+      Given a product link, the page is fetched through a public reader service and the INCI
+      ingredient declaration is located in the text. Each entry is matched against a
+      hand-written ingredient database, then every match is checked against your profile:
+      your skin type's needs, the concerns you want addressed, anything you've flagged as a
+      sensitivity, and what's already in your routine.
+    </p>
+    <p>
+      Position in the list matters and is weighted accordingly. Cosmetic regulations require
+      ingredients in descending order by weight down to 1% — below that, order is arbitrary.
+      An ingredient in the last third of a long list is present in trace amounts however
+      loudly the packaging advertises it.
+    </p>
+    <p>
+      Declared sensitivities are treated as hard rules rather than score deductions. If you
+      said you react to fragrance and the product contains parfum, no amount of good
+      ingredients elsewhere earns it a pass.
+    </p>
+
+    <h2>Why there's no single score for a product</h2>
+    <p>
+      Because there can't be. A rich petrolatum-and-ceramide cream is close to ideal for a
+      dry, barrier-damaged face and a reliable congestion trigger for an oily one. A 10%
+      glycolic acid toner is useful for texture and actively harmful on rosacea. Any site
+      that gives a product one universal rating is answering a different, easier question
+      than the one you're asking.
+    </p>
+
+    <h2>Where it falls short</h2>
+    <ul>
+      <li>
+        <strong>It can't see concentrations.</strong> Labels don't carry percentages. "Contains
+        niacinamide" could mean 5% or 0.01%, and the difference is everything. Position in
+        the list is the only clue available, and it's a rough one.
+      </li>
+      <li>
+        <strong>It can't judge formulation.</strong> pH, delivery system, stability, and how
+        ingredients interact in the actual emulsion all decide whether an active works. Two
+        products with near-identical labels can perform completely differently.
+      </li>
+      <li>
+        <strong>Comedogenicity ratings are weak evidence.</strong> The published numbers come
+        largely from mid-century rabbit-ear assays, applied to raw materials at full strength,
+        and they correlate poorly with what happens on a human face. They're used here to
+        raise a flag for acne-prone skin, never to condemn a product.
+      </li>
+      <li>
+        <strong>The database is incomplete.</strong> It covers a few hundred of the most common
+        ingredients. Unrecognised entries are excluded from the score rather than held against
+        the product, and the verdict is marked down in confidence when coverage is low.
+      </li>
+      <li>
+        <strong>Fetching often fails.</strong> Most retailers render ingredients with JavaScript
+        or block third-party readers. With no server, there's no way around that — which is
+        why pasting the list yourself is a first-class path, not a fallback.
+      </li>
+      <li>
+        <strong>It doesn't know you.</strong> Individual allergies, how your barrier is doing
+        this week, climate, and everything else in your routine all matter and none of it is
+        visible here. Patch-test anything new on your jaw for a few days.
+      </li>
+    </ul>
+
+    <h2>Privacy</h2>
+    <p>
+      There is no backend and no account. Your skin profile is stored in your own browser's
+      <code>localStorage</code> and never transmitted anywhere. The one thing that does leave
+      your device is the product URL you paste, which is sent to the public reader service
+      that fetches the page on your behalf — that service sees the URL, but not your profile
+      and not the analysis.
+    </p>
+
+    <h2>A note on what this isn't</h2>
+    <div class="notice notice-warn">
+      This is an ingredient-literacy tool. It reads a label carefully and explains what's on
+      it. It is not medical advice, not a diagnosis, and not a substitute for a dermatologist
+      — particularly for persistent acne, eczema, rosacea, suspected allergy, or any reaction
+      to a product you're using. Pregnancy flags here follow conservative general guidance and
+      should be confirmed with your own doctor or midwife rather than trusted outright.
+    </div>
+
+    <h2>Contributing</h2>
+    <p>
+      The ingredient database and the scoring rules are plain, commented JavaScript —
+      <code>docs/assets/js/ingredients.js</code> and <code>docs/assets/js/engine.js</code>.
+      Corrections and additions are welcome, especially from people who know the
+      dermatological literature better than the current entries reflect.
+      <a href="https://github.com/NidhiTheBerde/product-verifier">The repository is here.</a>
+    </p>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    Open source · <a href="https://github.com/NidhiTheBerde/product-verifier">GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>

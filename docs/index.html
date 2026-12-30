@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skin Match — check any skincare product against your skin</title>
+<meta name="description" content="Paste a skincare product link, answer a few questions about your skin, and get an ingredient-by-ingredient read on whether the product suits you. Free, open source, and runs entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="dot"></span>Skin Match</a>
+    <div class="nav-links">
+      <a href="profile.html">Your skin</a>
+      <a href="verify.html">Check a product</a>
+      <a href="about.html">How it works</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+
+    <section class="hero">
+      <h1>Will this product actually suit your skin?</h1>
+      <p class="lede">
+        Paste a link to any skincare product. We pull its ingredient list, read it
+        against your skin type, concerns and sensitivities, and tell you what in the
+        formula helps you, what works against you, and what to watch for.
+      </p>
+      <div class="row">
+        <a class="btn btn-primary" href="profile.html">Describe your skin →</a>
+        <a class="btn btn-ghost" href="verify.html">Skip to a product check</a>
+      </div>
+      <p class="tiny muted" style="margin-top:18px">
+        Free · no account · nothing leaves your browser
+      </p>
+    </section>
+
+    <div class="feature-grid">
+      <div class="card">
+        <h3>Reads the real label</h3>
+        <p>It works from the INCI list — the actual ingredient declaration — not the marketing copy on the front of the box.</p>
+      </div>
+      <div class="card">
+        <h3>Answers for <em>your</em> skin</h3>
+        <p>The same cream can be a holy grail for dry skin and a breakout trigger for oily. There is no single verdict, so we don't give you one.</p>
+      </div>
+      <div class="card">
+        <h3>Shows its reasoning</h3>
+        <p>Every conclusion names the ingredient behind it, so you can check the logic instead of trusting a number.</p>
+      </div>
+      <div class="card">
+        <h3>Private by construction</h3>
+        <p>There is no server. Your skin profile is stored in your own browser and the analysis runs on your device.</p>
+      </div>
+    </div>
+
+    <section style="margin-top:56px">
+      <h2>How it works</h2>
+      <ol class="steps" style="margin-top:20px">
+        <li>
+          <div>
+            <strong>Tell us about your skin.</strong>
+            <p class="muted small" style="margin:2px 0 0">Type, concerns, known sensitivities, what actives you already use. Six questions, about a minute.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>Paste a product link.</strong>
+            <p class="muted small" style="margin:2px 0 0">Any retailer or brand page. If the ingredient list can't be read from the page, paste the list straight off the packaging instead.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>Get the breakdown.</strong>
+            <p class="muted small" style="margin:2px 0 0">A match verdict, the reasoning behind it, routine conflicts to avoid, and a plain-language note on every ingredient we recognise.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <div class="notice" style="margin-top:44px">
+      <strong>This is not medical advice.</strong> It is an ingredient-literacy tool — a
+      careful read of a label, not a diagnosis. Persistent acne, eczema, rosacea or any
+      reaction to a product is worth taking to a dermatologist, who can see your skin.
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    Open source · <a href="https://github.com/NidhiTheBerde/product-verifier">View the ingredient database and scoring rules on GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>

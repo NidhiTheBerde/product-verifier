@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a product — Skin Match</title>
+<meta name="description" content="Paste a skincare product link to have its ingredient list read against your skin profile.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="dot"></span>Skin Match</a>
+    <div class="nav-links">
+      <a href="profile.html">Your skin</a>
+      <a href="verify.html" aria-current="page">Check a product</a>
+      <a href="about.html">How it works</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap wrap-wide">
+
+    <h1>Check a product</h1>
+
+    <!-- profile summary / prompt -->
+    <div id="profile-banner" class="notice" style="margin-bottom:24px"></div>
+
+    <div class="card">
+      <label for="product-url">Product link</label>
+      <p class="field-help">
+        A brand or retailer page for one product. Works best on the product's own page
+        rather than a search results or category listing.
+      </p>
+      <input type="url" id="product-url" placeholder="https://…" autocomplete="off" spellcheck="false">
+
+      <div class="row" style="margin-top:14px">
+        <button id="check-btn" class="btn btn-primary">Verify this product</button>
+        <button id="paste-toggle" class="btn btn-ghost btn-sm" type="button">Paste the ingredient list instead</button>
+      </div>
+
+      <div id="paste-panel" hidden style="margin-top:20px; padding-top:20px; border-top:1px solid var(--border)">
+        <label for="paste-area">Ingredient list</label>
+        <p class="field-help">
+          Copy it off the packaging or the product page. Commas between ingredients; the
+          "Ingredients:" prefix is optional. This is the most reliable route — the label on
+          the box you own beats anything we can scrape.
+        </p>
+        <textarea id="paste-area" placeholder="Aqua, Glycerin, Niacinamide, Cetearyl Alcohol, Ceramide NP, …" spellcheck="false"></textarea>
+        <div class="row" style="margin-top:12px">
+          <input type="text" id="paste-name" placeholder="Product name (optional)" style="flex:1 1 220px; width:auto">
+          <button id="paste-check-btn" class="btn btn-primary">Verify this list</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="status" class="card" hidden style="margin-top:18px"></div>
+    <div id="results" hidden style="margin-top:26px"></div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap wrap-wide">
+    Ingredient assessments are general, evidence-based guidance, not medical advice ·
+    <a href="about.html">How this works and where it falls short</a> ·
+    <a href="https://github.com/NidhiTheBerde/product-verifier">GitHub</a>
+  </div>
+</footer>
+
+<script src="assets/js/ingredients.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/fetcher.js"></script>
+<script src="assets/js/verify.js"></script>
+</body>
+</html>

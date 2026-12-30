@@ -118,3 +118,97 @@ python main.py --list
 - Python 3.10+
 - `anthropic >= 0.50.0`
 - Anthropic API key with access to Claude models and tool use
+
+---
+
+# Skin Match — the web version
+
+A static site in [`docs/`](docs/) that anyone can use from a browser: paste a skincare
+product link, answer six questions about your skin, and get the product's ingredient list
+read against *your* skin specifically.
+
+It is deliberately a separate thing from the Python pipeline above. The CLI calls an LLM and
+PubChem and needs API keys; the website has no server at all, so it has to work from a
+bundled knowledge base and run entirely on the visitor's device.
+
+## Publishing it on GitHub Pages
+
+The site is plain HTML, CSS and JavaScript with no build step. To put it online:
+
+1. Push this branch to GitHub.
+2. Go to **Settings → Pages** in the repository.
+3. Under **Source**, choose **Deploy from a branch**.
+4. Pick the branch, set the folder to **`/docs`**, and save.
+
+It goes live at `https://<username>.github.io/product-verifier/` within a minute or so.
+There is nothing to configure and no secrets to set — the whole point is that it is static.
+
+## How the analysis works
+
+```
+product URL
+     │
+     ▼  r.jina.ai (CORS-enabled reader) — or the user pastes the list
+page text
+     │
+     ▼  parseIngredients()  — locate the INCI declaration in arbitrary page text
+ingredient segments
+     │
+     ▼  lookup()  — match each against the knowledge base, aliases included
+matched ingredients + list positions
+     │
+     ▼  analyze(parsed, profile)
+verdict + reasoning
+```
+
+| File | What's in it |
+|------|--------------|
+| `docs/assets/js/ingredients.js` | The knowledge base — a few hundred INCI entries with aliases, function, tags, comedogenicity, pregnancy status, and a plain-language note |
+| `docs/assets/js/engine.js` | Ingredient-list parser, alias matching, and the scoring rules per skin type, concern, sensitivity and routine conflict |
+| `docs/assets/js/fetcher.js` | Fetching a product page from a static origin, via public reader services |
+| `docs/assets/js/verify.js` | Verify page UI |
+| `docs/assets/js/profile.js` | Skin profile form, stored in `localStorage` |
+
+Scoring is rule-based and transparent rather than a model call, for three reasons: it costs
+nothing to run, it cannot hallucinate an ingredient that isn't on the label, and every
+conclusion can name the ingredient that produced it.
+
+A few things the rules take seriously:
+
+- **List position is weighted.** Regulations require descending order by weight down to 1%,
+  so an ingredient in the last third of a long list is present in trace amounts. Categories
+  that do harm at any concentration (fragrance, abrasives, pH disruptors) are exempt from
+  that discount.
+- **Declared sensitivities are hard rules,** not score deductions. Tick fragrance and no
+  amount of ceramides earns a product a pass.
+- **Low coverage lowers confidence.** When the database recognises less than about two
+  thirds of a list, the result says so instead of presenting a confident verdict built on
+  a third of the evidence.
+
+## Known limits
+
+Labels don't carry concentrations, so "contains niacinamide" could mean 5% or 0.01%. The
+engine can't judge pH, delivery system or formulation quality. Comedogenicity ratings come
+from mid-century rabbit-ear assays and are used only to raise a flag for acne-prone skin,
+never to condemn a product. And page fetching fails often, because most retailers render
+ingredients with JavaScript or block third-party readers — which is why pasting the list
+yourself is a first-class path rather than a fallback.
+
+It is an ingredient-literacy tool, not medical advice.
+
+## Contributing to the ingredient database
+
+`docs/assets/js/ingredients.js` is a plain object, one entry per ingredient:
+
+```js
+'azelaic acid': {
+  fn: 'acne / rosacea active',
+  tags: ['acne-active', 'brightening', 'soothing', 'rosacea-friendly', 'gentle-active'],
+  comedogenic: 0, strength: 'moderate', pregnancySafe: true,
+  note: 'Antibacterial, anti-inflammatory, and a tyrosinase inhibitor all at once…'
+},
+```
+
+Add aliases for the other names a label might use. The `tags` are what the skin-type and
+concern rules in `engine.js` match against, so an entry with accurate tags is immediately
+reflected in every verdict.
